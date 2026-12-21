@@ -13,10 +13,7 @@ export const PROFILE = {
   website: "https://stypp.in",
   websiteHandle: "stypp.in",
   photo: "./assets/viraat-portrait.jpg",
-  targetRole: "AI Security Engineer Trainee",
-  targetCompany: "AccuKnox",
-  targetUrl: "https://hiredoor.in/jobs/ai-security-engineer-trainee-a43ff4",
-  availability: "OPEN TO TRAINEE ROLE · BENGALURU / REMOTE",
+  availability: "OPEN TO ROLES · BENGALURU / REMOTE",
   headline: "Verifying autonomous AI without the breach.",
   bio:
     "Final-year B.E. AIML engineer (CMRIT Bengaluru, 2022–2026, CGPA 8.57) building Rust network-security tooling, MCP runtime guardrails, Linux eBPF container sandboxes, and verification-first LLM pipelines. Hands-on with containerized TLS 1.3/DPI chaos labs (OpenSSL 3.5.10, .pcap analysis, DuckDB), rule-guarded tool calling, and shipped web products (stypp.in).",
@@ -34,6 +31,13 @@ export const PROFILE = {
       period: "2022",
       score: "85.5%",
       location: "Shivamogga, Karnataka",
+    },
+    {
+      degree: "Secondary School (10th Standard)",
+      institution: "",
+      period: "",
+      score: "94.4%",
+      location: "",
     },
   ],
   skills: [
@@ -286,7 +290,7 @@ export const GUARDRAILS = {
   ],
 };
 
-export const ACCUKNOX_ALIGNMENT = [
+export const SECURITY_CAPABILITIES = [
   {
     id: "agentic-ai-security",
     pillar: "Agentic AI Security — Prompt Injection & Tool Misuse",

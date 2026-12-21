@@ -5,7 +5,7 @@ import {
   METRICS,
   PLANES,
   GUARDRAILS,
-  ACCUKNOX_ALIGNMENT,
+  SECURITY_CAPABILITIES,
   BUILT_PROJECTS,
   CHAOS_REPORT,
 } from './data/portfolio-data.js';
@@ -465,11 +465,11 @@ swarm:
     .join('');
 }
 
-// ------------------------------------------------------------------ AccuKnox Alignment
-function renderAccuKnoxAlignment() {
+// ------------------------------------------------------------------ Security Capabilities
+function renderSecurityCapabilities() {
   const grid = document.getElementById('alignment-grid');
   if (!grid) return;
-  grid.innerHTML = ACCUKNOX_ALIGNMENT.map((item) => {
+  grid.innerHTML = SECURITY_CAPABILITIES.map((item) => {
     const tone = statusTone(item.status);
     return `
       <article class="fit-row">
@@ -498,19 +498,20 @@ function renderProfileAndContact() {
         <div class="subhead mono"><span>EDUCATION</span><span class="subhead-tag">2022 – 2026</span></div>
         <ul class="edu-list">
           ${PROFILE.education
-            .map(
-              (ed) => `
+            .map((ed) => {
+              const metaSub = [ed.institution, ed.location].filter(Boolean).join(' · ');
+              return `
             <li class="edu-item">
               <div>
                 <strong>${esc(ed.degree)}</strong>
-                <span>${esc(ed.institution)} · ${esc(ed.location)}</span>
+                ${metaSub ? `<span>${esc(metaSub)}</span>` : ''}
               </div>
               <div style="text-align:right">
                 <strong class="mono" style="color:var(--cyan)">${esc(ed.score)}</strong>
-                <span class="mono">${esc(ed.period)}</span>
+                ${ed.period ? `<span class="mono">${esc(ed.period)}</span>` : ''}
               </div>
-            </li>`
-            )
+            </li>`;
+            })
             .join('')}
         </ul>
       </div>
@@ -556,7 +557,7 @@ function renderProfileAndContact() {
         <span class="status-chip status-chip--emerald">${esc(PROFILE.availability)}</span>
       </div>
       <p style="margin:0;font-size:14px;color:var(--ink-2)">
-        Based in ${esc(PROFILE.location)}. Ready to contribute immediately as an AI Security Engineer Trainee across agentic guardrails, AI DLP, eBPF runtime security, and Rust protocol verification.
+        Based in ${esc(PROFILE.location)}. Building agentic AI guardrails, AI DLP systems, eBPF runtime isolation, and Rust protocol verification.
       </p>
       <div class="contact-btn-row">
         <div class="action-row">
@@ -572,7 +573,6 @@ function renderProfileAndContact() {
         <a class="btn-primary" href="${esc(PROFILE.github)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a class="btn-secondary" href="${esc(PROFILE.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         <a class="btn-secondary" href="${esc(PROFILE.website)}" target="_blank" rel="noopener noreferrer">Stypp.in ↗</a>
-        <a class="btn-secondary" href="${esc(PROFILE.targetUrl)}" target="_blank" rel="noopener noreferrer">Role Posting ↗</a>
       </div>
     `;
 
@@ -625,12 +625,12 @@ function init() {
   renderMatrixRows();
   renderPacketInspector();
   renderSupportingBuilt();
-  renderAccuKnoxAlignment();
+  renderSecurityCapabilities();
   renderProfileAndContact();
 
   const swarm = swarmBuild({
     crew: CREW_COLORS,
-    once: 'session',
+    once: 'always',
     speed: 1,
     trace: true,
     you: true,

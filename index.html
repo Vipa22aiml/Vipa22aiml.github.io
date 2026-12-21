@@ -14,7 +14,6 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (navigator.connection && navigator.connection.saveData) return;
     if (localStorage.getItem(k + '-off') === '1') return;
-    if (sessionStorage.getItem(k) === '1') return;
     d.classList.add('swarm-js');
     setTimeout(function () { if (!window.__swarmBuild) d.classList.remove('swarm-js'); }, 6000);
   } catch (e) {}
@@ -41,7 +40,7 @@
         <div class="nav-links" role="navigation" aria-label="Section anchors">
           <a href="#architecture">Architecture</a>
           <a href="#built-systems">Core Systems</a>
-          <a href="#accuknox-fit">AccuKnox Fit</a>
+          <a href="#security-invariants">Invariants</a>
           <a href="#profile">Profile</a>
         </div>
 
@@ -58,9 +57,9 @@
     <header id="top" class="hero wrap" data-swarm>
       <div class="hero-grid">
         <div class="hero-copy">
-          <div class="kicker-line mono" data-swarm-step="fetch" data-swarm-label="target role">
+          <div class="kicker-line mono" data-swarm-step="fetch" data-swarm-label="engineering focus">
             <span class="kicker-dot" aria-hidden="true"></span>
-            TARGET ROLE // ACCUKNOX AI SECURITY ENGINEER TRAINEE
+            AI &amp; SYSTEMS SECURITY // PQC · MCP · EBPF
           </div>
 
           <h1 data-swarm-step="type" data-swarm-cps="42" data-swarm-attack="without>with" data-swarm-label="headline">
@@ -73,7 +72,7 @@
 
           <div class="hero-actions" data-swarm-step="reveal" data-swarm-label="hero actions">
             <a class="btn-primary" href="#built-systems">Inspect 20-Case Wire Matrix</a>
-            <a class="btn-secondary" href="#accuknox-fit">AccuKnox Role Fit</a>
+            <a class="btn-secondary" href="#security-invariants">Security Invariants</a>
             <a class="btn-secondary" href="https://github.com/Vipa22aiml" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </div>
@@ -93,14 +92,14 @@
             <div class="status-chips">
               <span class="status-chip status-chip--emerald">
                 <i class="status-pulse" aria-hidden="true"></i>
-                OPEN TO TRAINEE ROLE · BENGALURU / REMOTE
+                OPEN TO ROLES · BENGALURU / REMOTE
               </span>
             </div>
             <dl class="dossier-list" id="hero-dossier-list">
               <div><dt>Candidate</dt><dd>Viraat M Paldar</dd></div>
               <div><dt>Degree</dt><dd>B.E. AIML (2022–2026) · CGPA 8.57</dd></div>
               <div><dt>Core Focus</dt><dd>Agentic AI Guardrails · Rust DPI · eBPF</dd></div>
-              <div><dt>Target Role</dt><dd><a href="https://hiredoor.in/jobs/ai-security-engineer-trainee-a43ff4" target="_blank" rel="noopener noreferrer">AccuKnox AI Security Engineer Trainee ↗</a></dd></div>
+              <div><dt>Web</dt><dd><a href="https://stypp.in" target="_blank" rel="noopener noreferrer">stypp.in ↗</a></dd></div>
             </dl>
           </div>
         </aside>
@@ -316,12 +315,12 @@
       <div class="built-grid" id="supporting-built-grid" data-swarm-step="frame" data-swarm-label="built systems grid"></div>
     </section>
 
-    <!-- REGION 4: ACCUKNOX ROLE ALIGNMENT & SECURITY INVARIANTS -->
-    <section id="accuknox-fit" class="section wrap" data-swarm>
+    <!-- REGION 4: SECURITY CAPABILITIES & INVARIANTS -->
+    <section id="security-invariants" class="section wrap" data-swarm>
       <div class="section-head">
-        <h2 data-swarm-step="type" data-swarm-cps="64" data-swarm-label="accuknox heading">Engineered for <em>AccuKnox</em> AI Security.</h2>
-        <p class="section-lead" data-swarm-step="stream" data-swarm-label="accuknox lead">
-          Direct responsibility-to-evidence alignment for the AI Security Engineer Trainee role across agentic guardrails, AI DLP, kernel isolation, and Rust verification.
+        <h2 data-swarm-step="type" data-swarm-cps="64" data-swarm-label="invariants heading">Verification-First <em>Security Invariants</em>.</h2>
+        <p class="section-lead" data-swarm-step="stream" data-swarm-label="invariants lead">
+          End-to-end engineering controls across agentic guardrails, AI DLP, kernel isolation, and deterministic Rust protocol verification.
         </p>
       </div>
 

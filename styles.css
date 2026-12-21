@@ -1456,7 +1456,7 @@ h3 {
   color: var(--muted);
 }
 
-/* Region 4: AccuKnox Fit & Checks */
+/* Region 4: Security Capabilities & Invariants */
 .fit-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.85fr);
