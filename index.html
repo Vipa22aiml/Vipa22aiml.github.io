@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070a0f">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a0f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2334d399'/%3E%3C/svg%3E">
 <title>Viraat M Paldar — AI &amp; Systems Security Portfolio</title>
-<meta name="description" content="AI & Systems Security Engineer portfolio of Viraat M Paldar: Rust PQC TLS/DPI wire-chaos lab, L7 MCP red-team guardrails, eBPF sandboxes, and verification-first agentic harnesses.">
+<meta name="description" content="AI & Systems Security Engineer portfolio of Viraat M Paldar: standalone Rust TLS security scanner (testssl-rs), L7 MCP red-team guardrails, Linux eBPF sandboxes, and verification-first agentic harnesses.">
 <script>
 (function () {
   try {
@@ -59,7 +59,7 @@
         <div class="hero-copy">
           <div class="kicker-line mono" data-swarm-step="fetch" data-swarm-label="engineering focus">
             <span class="kicker-dot" aria-hidden="true"></span>
-            AI &amp; SYSTEMS SECURITY // PQC · MCP · EBPF
+            AI &amp; SYSTEMS SECURITY // RUST TLS · MCP · EBPF
           </div>
 
           <h1 data-swarm-step="type" data-swarm-cps="42" data-swarm-attack="without>with" data-swarm-label="headline">
@@ -67,11 +67,11 @@
           </h1>
 
           <p class="hero-bio" data-swarm-step="frame stream" data-swarm-label="dossier bio">
-            B.E. AIML 2026 candidate (CGPA 8.57) in Bengaluru engineering deterministic verification infrastructure for AI and post-quantum networks—spanning Rust TLS/DPI chaos labs, L7 MCP prompt-injection proxies, kernel eBPF boundaries, and read-only agentic migration harnesses.
+            B.E. AIML 2026 candidate (CGPA 8.57) in Bengaluru engineering deterministic security infrastructure—spanning testssl-rs (19.1k-LOC standalone Rust TLS scanner migrating testssl.sh), L7 MCP prompt-injection proxies, kernel eBPF boundaries, and read-only agentic verification harnesses.
           </p>
 
           <div class="hero-actions" data-swarm-step="reveal" data-swarm-label="hero actions">
-            <a class="btn-primary" href="#built-systems">Inspect 20-Case Wire Matrix</a>
+            <a class="btn-primary" href="#built-systems">Inspect testssl-rs Audit Matrix</a>
             <a class="btn-secondary" href="#security-invariants">Security Invariants</a>
             <a class="btn-secondary" href="https://github.com/Vipa22aiml" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
@@ -98,7 +98,7 @@
             <dl class="dossier-list" id="hero-dossier-list">
               <div><dt>Candidate</dt><dd>Viraat M Paldar</dd></div>
               <div><dt>Degree</dt><dd>B.E. AIML (2022–2026) · CGPA 8.57</dd></div>
-              <div><dt>Core Focus</dt><dd>Agentic AI Guardrails · Rust DPI · eBPF</dd></div>
+              <div><dt>Core Focus</dt><dd>Rust TLS Security · MCP Guardrails · eBPF</dd></div>
               <div><dt>Web</dt><dd><a href="https://stypp.in" target="_blank" rel="noopener noreferrer">stypp.in ↗</a></dd></div>
             </dl>
           </div>
@@ -106,9 +106,13 @@
       </div>
 
       <div class="metrics-strip" id="hero-metrics" aria-label="Headline verified metrics">
-        <div class="metric-cell" data-swarm-step="count" data-swarm-label="chaos matrix">
-          <strong class="metric-val">20</strong>
-          <span class="metric-label mono">Chaos Matrix Runs</span>
+        <div class="metric-cell" data-swarm-step="count" data-swarm-label="rust scanner loc">
+          <strong class="metric-val">19.1k</strong>
+          <span class="metric-label mono">Rust Scanner LOC</span>
+        </div>
+        <div class="metric-cell" data-swarm-step="count" data-swarm-label="cipher suites">
+          <strong class="metric-val">374</strong>
+          <span class="metric-label mono">TLS &amp; SSLv2 Suites</span>
         </div>
         <div class="metric-cell" data-swarm-step="count" data-swarm-label="conv turns">
           <strong class="metric-val">14.5k</strong>
@@ -117,10 +121,6 @@
         <div class="metric-cell" data-swarm-step="count" data-swarm-label="cgpa">
           <strong class="metric-val">8.57</strong>
           <span class="metric-label mono">B.E. AIML CGPA</span>
-        </div>
-        <div class="metric-cell" data-swarm-step="count" data-swarm-label="security planes">
-          <strong class="metric-val">4</strong>
-          <span class="metric-label mono">Security Planes</span>
         </div>
       </div>
 
@@ -132,7 +132,7 @@
       <div class="section-head">
         <h2 data-swarm-step="type" data-swarm-cps="64" data-swarm-label="architecture title">Four-Plane AI &amp; Systems <em>Defense Stack</em>.</h2>
         <p class="section-lead" data-swarm-step="stream" data-swarm-label="architecture overview">
-          Layered defense from wire-level post-quantum TLS inspection up through MCP tool guardrails, eBPF kernel sandboxing, and read-only verification oracles.
+          Layered defense from pure-Rust wire-level TLS auditing up through MCP tool guardrails, eBPF kernel sandboxing, and read-only verification oracles.
         </p>
       </div>
 
@@ -147,10 +147,10 @@
             data-swarm-step="scene"
             data-swarm-sweep="none"
             data-swarm-duration="6"
-            data-swarm-anchors="pqc_wire, mcp_guard, ro_oracle"
+            data-swarm-anchors="tls_wire, mcp_guard, ro_oracle"
             data-swarm-label="security stack 3d"
             role="img"
-            aria-label="Interactive 3D stack showing Plane 1 pqc-mtu-chaos, Plane 2 mcp-redteam-proxy, Plane 3 agent-ebpf-sandbox, and Plane 4 Verification Harness."
+            aria-label="Interactive 3D stack showing Plane 1 testssl-rs, Plane 2 mcp-redteam-proxy, Plane 3 agent-ebpf-sandbox, and Plane 4 Verification Harness."
           ></canvas>
         </div>
 
@@ -183,130 +183,73 @@
       <div class="section-head">
         <h2 data-swarm-step="type" data-swarm-cps="64" data-swarm-label="built systems title">Core Security &amp; AI <em>Systems</em>.</h2>
         <p class="section-lead" data-swarm-step="stream" data-swarm-label="built systems overview">
-          Running Rust proxies with 20 captured PCAP wire proofs, our unified MCP/eBPF/read-only verification stack, calibrated tool-calling AI, and shipped web products.
+          Standalone pure-Rust TLS auditing across 69 real scan findings, unified MCP/eBPF/read-only verification tooling, calibrated tool-calling AI, and shipped web products.
         </p>
       </div>
 
-      <!-- Flagship Showcase: pqc-mtu-chaos -->
-      <article class="flagship-panel" id="pqc-flagship">
+      <!-- Flagship Showcase: testssl-rs -->
+      <article class="flagship-panel" id="testssl-flagship">
         <div class="flagship-head">
           <div>
             <div class="badge-row">
-              <span class="status-badge status-badge--cyan">BUILT · FREEZING v1.0.0</span>
-              <span class="mono meta-pill">PLANE 1 · RUST + OPENSSL 3.5.10 + DOCKER</span>
+              <span class="status-badge status-badge--emerald">2026 · BUILT · 70/70 TESTS PASSING</span>
+              <span class="mono meta-pill">PLANE 1 · RUST 2024 · 3 CRATES · 25 FILES</span>
             </div>
-            <h3>pqc-mtu-chaos — Post-Quantum TLS Wire Physics &amp; DPI Chaos Lab</h3>
-            <p class="flagship-desc" id="pqc-summary-copy">
-              3-container Docker testbed (OpenSSL 3.5.10 endpoints on :4433/:4434/:4435) behind a zero-alloc Rust std::net DPI proxy (:8443, SSE/API :9090) and live workbench (:3300). Exposes why X25519MLKEM768 ClientHellos (~1,487 B) split across 1500/1400/1280 B MTUs, how Xetera Mode 2 mid-header TLV cuts fail open, how ML-DSA-65 cert chains (&gt;25 KB) blow past TCP IW10, and how --strict-no-fallback halts silent PQ→classical downgrades. Final v1.0.0 freeze step: wiring deterministic oracle_gates.sql.
+            <h3>testssl-rs — Standalone Rust Migration of testssl.sh</h3>
+            <p class="flagship-desc" id="testssl-summary-copy">
+              3-crate Rust 2024 workspace (tls-wire, tls-scanner, tls-audit-cli; 19,138 LOC) migrating testssl.sh out of Bash and external OpenSSL subprocesses. Constructs raw SSLv2–TLS 1.3 ClientHello frames, parses multi-record ServerFlights with zero-copy TLV bounds checks, audits 361 TLS + 13 SSLv2 suites, 18 vulnerability probes, X.509 trust across 590 CA root offsets (5 stores), HTTP headers, DNS CAA/MX, 13 STARTTLS preambles, and 26 client simulations with SSL Labs-style grading.
             </p>
           </div>
-          <div class="flagship-kpis mono" id="pqc-kpis"></div>
+          <div class="flagship-kpis mono" id="testssl-kpis"></div>
         </div>
 
-        <div class="pqc-analytics-grid">
-          <!-- Wire Byte-Budget Bar Chart -->
-          <figure class="byte-chart" data-swarm-step="frame grow" data-swarm-grow="x" data-swarm-label="wire byte budget">
+        <div class="testssl-analytics-grid">
+          <!-- Workspace Crate & Module LOC Chart -->
+          <figure class="byte-chart" data-swarm-step="frame grow" data-swarm-grow="x" data-swarm-label="workspace module loc">
             <figcaption class="chart-head">
-              <span class="mono">// WIRE BYTE-BUDGET VS TCP MSS &amp; IW10 CEILING</span>
-              <span class="chart-note mono">ClientHello scale: 1,600 B · Server flight scale: 26,000 B</span>
+              <span class="mono">// WORKSPACE ARCHITECTURE &amp; MODULE LOC (19,138 TOTAL)</span>
+              <span class="chart-note mono">Crate scale: 19,138 LOC · Module scale: 2,500 LOC</span>
             </figcaption>
-            <div class="byte-rows" id="byte-budget-rows">
-              <div class="byte-tier-label mono">CLIENTHELLO FLIGHT VS TCP MSS (SCALE: 1,600 B)</div>
-              <div class="byte-row">
-                <div class="byte-row__meta">
-                  <span class="byte-row__name">Classical X25519 ClientHello</span>
-                  <span class="byte-row__sub mono">1 segment · intact Packet-1</span>
-                </div>
-                <div class="byte-track">
-                  <div class="byte-bar byte-bar--emerald" data-swarm-bar data-swarm-grow="x" style="width: 15.81%"></div>
-                </div>
-                <span class="byte-row__val mono">253 B</span>
-              </div>
-              <div class="byte-row">
-                <div class="byte-row__meta">
-                  <span class="byte-row__name">Standard TCP MSS (MTU 1500)</span>
-                  <span class="byte-row__sub mono">Single-packet DPI cutoff</span>
-                </div>
-                <div class="byte-track">
-                  <div class="byte-bar byte-bar--muted" data-swarm-bar data-swarm-grow="x" style="width: 90.5%"></div>
-                </div>
-                <span class="byte-row__val mono">1448 B</span>
-              </div>
-              <div class="byte-row">
-                <div class="byte-row__meta">
-                  <span class="byte-row__name">Hybrid X25519MLKEM768 ClientHello</span>
-                  <span class="byte-row__sub mono">+39 B overflow @1500 · +259 B @1280</span>
-                </div>
-                <div class="byte-track">
-                  <div class="byte-bar byte-bar--cyan" data-swarm-bar data-swarm-grow="x" style="width: 92.94%"></div>
-                </div>
-                <span class="byte-row__val mono">1487 B</span>
-              </div>
-              <div class="byte-tier-label mono">SERVER CERT FLIGHT VS TCP IW10 (SCALE: 26,000 B)</div>
-              <div class="byte-row">
-                <div class="byte-row__meta">
-                  <span class="byte-row__name">TCP IW10 Congestion Ceiling</span>
-                  <span class="byte-row__sub mono">RFC 6928 initial flight budget</span>
-                </div>
-                <div class="byte-track">
-                  <div class="byte-bar byte-bar--amber" data-swarm-bar data-swarm-grow="x" style="width: 56.15%"></div>
-                </div>
-                <span class="byte-row__val mono">14600 B</span>
-              </div>
-              <div class="byte-row">
-                <div class="byte-row__meta">
-                  <span class="byte-row__name">ML-DSA-65 3-Tier Server Flight</span>
-                  <span class="byte-row__sub mono">20–23 segs · exceeds IW10 (+10,462 B)</span>
-                </div>
-                <div class="byte-track">
-                  <div class="byte-bar byte-bar--rose" data-swarm-bar data-swarm-grow="x" style="width: 96.39%"></div>
-                </div>
-                <span class="byte-row__val mono">25062 B</span>
-              </div>
-            </div>
+            <div class="byte-rows" id="testssl-loc-rows"></div>
           </figure>
 
-          <!-- DuckDB Query Runner / Copy Panel -->
-          <div class="duckdb-panel">
+          <!-- CLI Commands / Scanner Output Panel -->
+          <div class="cli-panel">
             <div class="subhead mono">
-              <span>VERIFICATION QUERIES // DUCKDB :RO</span>
-              <span class="subhead-tag">captures/verdicts.ndjson</span>
+              <span>CLI INVOCATIONS // tls-audit-cli</span>
+              <span class="subhead-tag">clap · json/ndjson/csv/html</span>
             </div>
-            <div class="sql-list" id="duckdb-queries"></div>
+            <div class="sql-list" id="cli-commands"></div>
           </div>
         </div>
 
-        <!-- 20-Case Wire Physics Matrix Explorer -->
-        <div class="matrix-shell" data-swarm-step="frame" data-swarm-label="20-case wire matrix">
+        <!-- Live Audit Matrix Explorer -->
+        <div class="matrix-shell" data-swarm-step="frame" data-swarm-label="live audit matrix">
           <div class="matrix-toolbar">
             <div class="matrix-title-group">
-              <h4 class="mono">20-CASE WIRE PHYSICS MATRIX EXPLORER</h4>
-              <span class="matrix-sub mono" id="matrix-active-count">Showing 20 of 20 verified captures · click any row to inspect PCAP &amp; TLV cut</span>
+              <h4 class="mono">LIVE SCAN EXPLORER — vipa22aiml.github.io:443 (GRADE A- · 96/100)</h4>
+              <span class="matrix-sub mono" id="audit-active-count">Showing 69 of 69 real testssl-rs findings · click any row to inspect wire mechanism</span>
             </div>
-            <div class="filter-pills" id="matrix-filters" role="group" aria-label="Filter matrix runs"></div>
+            <div class="filter-pills" id="audit-filters" role="group" aria-label="Filter scan findings"></div>
           </div>
 
           <div class="matrix-split">
-            <div class="table-scroll" tabindex="0" aria-label="20-case chaos matrix results table">
+            <div class="table-scroll" tabindex="0" aria-label="testssl-rs scan findings table">
               <table class="matrix-table">
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Profile</th>
-                    <th>MTU / MSS</th>
-                    <th>Policy</th>
-                    <th>Segs</th>
-                    <th>Srv Flight</th>
-                    <th>Verdict</th>
-                    <th>Reason</th>
-                    <th>RTT</th>
+                    <th>Section</th>
+                    <th>Check ID</th>
+                    <th>Severity</th>
+                    <th>Finding</th>
                   </tr>
                 </thead>
-                <tbody id="matrix-tbody"></tbody>
+                <tbody id="audit-tbody"></tbody>
               </table>
             </div>
 
-            <aside class="packet-inspector" id="packet-inspector" aria-live="polite"></aside>
+            <aside class="packet-inspector" id="probe-inspector" aria-live="polite"></aside>
           </div>
         </div>
       </article>
@@ -325,7 +268,7 @@
       </div>
 
       <div class="fit-layout">
-        <div class="alignment-grid" id="alignment-grid" data-swarm-step="frame" data-swarm-label="role alignment matrix"></div>
+        <div class="alignment-grid" id="alignment-grid" data-swarm-step="frame" data-swarm-label="security capabilities matrix"></div>
 
         <aside class="invariants-panel">
           <div class="subhead mono">
@@ -333,12 +276,12 @@
             <span class="subhead-tag status-emerald">EVAL CHECKLIST</span>
           </div>
           <ul class="checks" data-swarm-step="check" data-swarm-label="security invariants">
-            <li>Zero silent PQ-to-classical downgrades under strict policy (<code>--strict-no-fallback</code>)</li>
-            <li>Zero Packet-1 TLV mid-header fail-open bypasses (<code>dpi_tlv</code> rejects Xetera Mode 2 cuts)</li>
+            <li>Zero external <code>openssl</code> subprocesses; raw SSLv2–TLS 1.3 frames verified via <code>TlvIter</code> bounds checks</li>
+            <li>RFC 7507 <code>TLS_FALLBACK_SCSV</code> &amp; RFC 8446 random downgrade sentinels checked directly on the wire</li>
             <li>100% tool-call arguments validated against declarative YAML schema &amp; injection guards</li>
             <li>Agent filesystem reads sealed at kernel LSM/eBPF boundary (<code>~/.ssh</code>, <code>.env</code>, keys)</li>
-            <li>Offline tree-sitter AST CycloneDX 1.6 CBOM generation at $0 LLM cost &amp; zero egress</li>
-            <li>Verification Oracle (<code>:ro</code> DuckDB + shadow Hyper driver) strictly isolated from coding agents</li>
+            <li>SSRF revocation guard blocks loopback &amp; private-range AIA OCSP/CRL fetches before network dial</li>
+            <li>Verification Oracle (<code>:ro</code> SQL/telemetry gates + Hyper shadow driver) strictly isolated from coding agents</li>
           </ul>
         </aside>
       </div>

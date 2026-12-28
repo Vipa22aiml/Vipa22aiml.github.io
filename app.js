@@ -7,7 +7,7 @@ import {
   GUARDRAILS,
   SECURITY_CAPABILITIES,
   BUILT_PROJECTS,
-  CHAOS_REPORT,
+  TESTSSL_REPORT,
 } from './data/portfolio-data.js';
 
 const CREW_COLORS = {
@@ -34,14 +34,11 @@ function esc(value) {
 
 function statusTone(statusText) {
   const s = String(statusText || '').toUpperCase();
-  if (s.includes('FREEZING') || s.includes('PQC') || s.includes('PRESENT') || s.includes('ACTIVE')) {
-    return 'cyan';
-  }
-  if (s.includes('BUILT') || s.includes('SHIPPED') || s.includes('PASS')) {
+  if (s.includes('BUILT') || s.includes('SHIPPED') || s.includes('PASS') || s.includes('VERIFIED') || s === 'OK') {
     return 'emerald';
   }
-  if (s.includes('IN PROGRESS') || s.includes('NEXT')) return 'rose';
-  if (s.includes('PLANNED') || s.includes('DESIGNED')) return 'amber';
+  if (s.includes('IN PROGRESS') || s.includes('NEXT') || s === 'HIGH' || s === 'CRITICAL') return 'rose';
+  if (s.includes('PLANNED') || s.includes('DESIGNED') || s === 'WARN' || s === 'MEDIUM') return 'amber';
   return 'cyan';
 }
 
@@ -109,7 +106,7 @@ function renderGuardrails() {
 function renderPlaneTabs() {
   const tabsEl = document.getElementById('plane-tabs');
   if (!tabsEl) return;
-  const shortNames = ['P1 · Wire', 'P2 · MCP', 'P3 · eBPF', 'P4 · Oracle'];
+  const shortNames = ['P1 · TLS', 'P2 · MCP', 'P3 · eBPF', 'P4 · Oracle'];
   tabsEl.innerHTML = PLANES.map((p, idx) => {
     const selected = p.id === selectedPlaneId;
     return `<button type="button" role="tab" class="plane-tab" data-plane-id="${esc(p.id)}" aria-selected="${selected ? 'true' : 'false'}">${esc(shortNames[idx] || `P${p.planeNumber}`)}</button>`;
@@ -139,8 +136,8 @@ function renderPlaneDetail() {
       ${plane.capabilities.map((c) => `<li>${esc(c)}</li>`).join('')}
     </ul>
     <div class="plane-next">
-      <strong>${plane.built ? 'Current Freeze Gate' : 'Next Engineering Milestone'}</strong>
-      <span>${esc(plane.nextMilestone)}</span>
+      <strong>Verification Scope</strong>
+      <span>${esc(plane.scopeNote)}</span>
     </div>
     <div class="tag-list">
       ${plane.stack.map((s) => `<span class="tag-chip">${esc(s)}</span>`).join('')}
@@ -164,11 +161,11 @@ function selectPlane(planeIdOrSlug, syncCanvas = true) {
 function seedBaselineWorkLog(logEl) {
   if (!logEl) return;
   const entries = [
-    { agent: 'renderer', state: 'done', msg: 'pqc_wire · 1487 B Hybrid ClientHello mapped' },
-    { agent: 'analyst', state: 'done', msg: 'dpi_gate · 1280 B MTU 2-segment split verified' },
+    { agent: 'renderer', state: 'done', msg: 'tls_wire · 361 TLS + 13 SSLv2 suites decoded' },
+    { agent: 'analyst', state: 'done', msg: 'scanner_engine · 70/70 cargo test specs passing' },
     { agent: 'guardrail', state: 'done', msg: 'mcp_guard · YAML tool-call schema boundary armed' },
     { agent: 'eval', state: 'done', msg: 'ebpf_ring · ~/.ssh & .env LSM boundary sealed' },
-    { agent: 'planner', state: 'done', msg: 'ro_oracle · :ro DuckDB gates isolated' },
+    { agent: 'planner', state: 'done', msg: 'ro_oracle · :ro verification gates isolated' },
   ];
   logEl.innerHTML = entries
     .map(
@@ -182,80 +179,151 @@ function seedBaselineWorkLog(logEl) {
     .join('');
 }
 
-// ------------------------------------------------------------------ pqc-mtu-chaos Explorer
-let activeReport = CHAOS_REPORT;
+// ------------------------------------------------------------------ testssl-rs Explorer
 let activeFilter = 'ALL';
-let selectedRunIdx = 1; // Hybrid MLKEM768 MTU 1500 default showcase
+let selectedAuditIdx = Math.max(
+  0,
+  (TESTSSL_REPORT.liveScan.records || []).findIndex((r) => r.id === 'lucky13')
+);
 
-function renderPqcKpis(summary) {
-  const kpisEl = document.getElementById('pqc-kpis');
-  if (!kpisEl || !summary) return;
+function renderTestsslKpis() {
+  const kpisEl = document.getElementById('testssl-kpis');
+  if (!kpisEl) return;
+  const ws = TESTSSL_REPORT.workspaceMetrics;
+  const scan = TESTSSL_REPORT.liveScan;
   kpisEl.innerHTML = `
     <div class="kpi-box">
-      <strong>${esc(summary.passed)} / ${esc(summary.total_runs)}</strong>
-      <span>Matrix Passed</span>
+      <strong>${esc(ws.totalLoc.toLocaleString())} LOC</strong>
+      <span>${esc(ws.crates.length)} Crates · ${esc(ws.totalFiles)} Rust Files</span>
     </div>
     <div class="kpi-box">
-      <strong>${esc(summary.dropped)} DROP · ${esc(summary.allowed)} ALLOW</strong>
-      <span>Fail-Open Caught: ${esc(summary.fail_open_bypasses)}</span>
+      <strong>${esc(ws.totalTests)} / ${esc(ws.totalTests)}</strong>
+      <span>cargo test Specs Passing</span>
     </div>
     <div class="kpi-box">
-      <strong>${esc(summary.downgrades_detected)} · ${esc(summary.iw10_exceeded_runs)}</strong>
-      <span>Downgrades · IW10 Hits</span>
+      <strong>Grade ${esc(scan.rating.grade)} (${esc(scan.rating.overall_score)})</strong>
+      <span>Audit: ${esc(scan.target)} (${esc(scan.scan_duration_ms)} ms)</span>
     </div>
     <div class="kpi-box">
-      <strong>${esc(summary.avg_clean_rtt_ms)} / ${esc(summary.avg_netem_rtt_ms)} ms</strong>
-      <span>Avg RTT Clean / Netem</span>
+      <strong>${esc(scan.total_findings)} Findings</strong>
+      <span>18 Vuln Probes · 26 Client Sims</span>
     </div>
   `;
 }
 
-function renderDuckDbQueries(queries) {
-  const listEl = document.getElementById('duckdb-queries');
-  if (!listEl || !Array.isArray(queries)) return;
-  const labels = ['Matrix Verdicts Audit', 'Failure Reason Breakdown', 'Profile RTT & Flight Max'];
-  listEl.innerHTML = queries
+function renderLocBreakdown() {
+  const rowsEl = document.getElementById('testssl-loc-rows');
+  if (!rowsEl) return;
+  const ws = TESTSSL_REPORT.workspaceMetrics;
+  const totalLoc = ws.totalLoc || 19138;
+  const modScale = 2500;
+
+  const crateColors = {
+    'tls-scanner': 'cyan',
+    'tls-wire': 'emerald',
+    'tls-audit-cli': 'amber',
+  };
+
+  const crateHtml = ws.crates
+    .map((c) => {
+      const pct = Math.max(3, Math.min(100, (c.loc / totalLoc) * 100));
+      const share = ((c.loc / totalLoc) * 100).toFixed(1);
+      const col = crateColors[c.name] || 'cyan';
+      return `
+        <div class="byte-row">
+          <div class="byte-row__meta">
+            <span class="byte-row__name">${esc(c.name)} (${esc(c.files)} files)</span>
+            <span class="byte-row__sub mono">${esc(c.role)}</span>
+          </div>
+          <div class="byte-track">
+            <div class="byte-bar byte-bar--${col}" data-swarm-bar data-swarm-grow="x" style="width: ${pct.toFixed(2)}%"></div>
+          </div>
+          <span class="byte-row__val mono">${esc(c.loc.toLocaleString())} (${share}%)</span>
+        </div>`;
+    })
+    .join('');
+
+  const modHtml = ws.topModules
+    .slice(0, 5)
+    .map((m) => {
+      const pct = Math.max(5, Math.min(100, (m.loc / modScale) * 100));
+      return `
+        <div class="byte-row">
+          <div class="byte-row__meta">
+            <span class="byte-row__name">${esc(m.label)}</span>
+            <span class="byte-row__sub mono">${esc(m.sub)}</span>
+          </div>
+          <div class="byte-track">
+            <div class="byte-bar byte-bar--${esc(m.color)}" data-swarm-bar data-swarm-grow="x" style="width: ${pct.toFixed(2)}%"></div>
+          </div>
+          <span class="byte-row__val mono">${esc(m.loc.toLocaleString())} LOC</span>
+        </div>`;
+    })
+    .join('');
+
+  rowsEl.innerHTML = `
+    <div class="byte-tier-label mono">BY WORKSPACE CRATE (SCALE: ${esc(totalLoc.toLocaleString())} LOC)</div>
+    ${crateHtml}
+    <div class="byte-tier-label mono">TOP CORE MODULES (SCALE: ${esc(modScale.toLocaleString())} LOC)</div>
+    ${modHtml}
+  `;
+}
+
+function renderCliCommands() {
+  const listEl = document.getElementById('cli-commands');
+  const cmds = TESTSSL_REPORT.liveScan.cliCommands;
+  if (!listEl || !Array.isArray(cmds)) return;
+  listEl.innerHTML = cmds
     .map(
-      (sql, idx) => `
+      (item, idx) => `
       <div class="sql-card">
         <div class="sql-card__top mono">
-          <span>${esc(labels[idx] || `Query ${idx + 1}`)}</span>
-          <button type="button" class="btn-inline sql-copy-btn" data-sql-idx="${idx}">Copy SQL</button>
+          <span>${esc(item.label)}</span>
+          <button type="button" class="btn-inline cli-copy-btn" data-cli-idx="${idx}">Copy CLI</button>
         </div>
-        <pre>${esc(sql)}</pre>
+        <pre>${esc(item.cmd)}</pre>
       </div>`
     )
     .join('');
 
-  listEl.querySelectorAll('.sql-copy-btn').forEach((btn) => {
+  listEl.querySelectorAll('.cli-copy-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const sql = queries[Number(btn.dataset.sqlIdx)] || '';
-      copyText(sql, btn, 'Copy SQL');
+      const cmd = cmds[Number(btn.dataset.cliIdx)]?.cmd || '';
+      copyText(cmd, btn, 'Copy CLI');
     });
   });
 }
 
-function filterResults(rows, filterKey) {
-  if (filterKey === 'PASS') return rows.filter((r) => r.verdict === 'PASS');
-  if (filterKey === 'ALLOW') return rows.filter((r) => r.verdict === 'ALLOW');
-  if (filterKey === 'DROP') return rows.filter((r) => r.verdict === 'DROP');
-  if (filterKey === 'RISK') return rows.filter((r) => r.downgrade_detected || r.iw10_exceeded);
+function filterAuditRecords(rows, filterKey) {
+  if (filterKey === 'ALERTS') {
+    return rows.filter((r) => ['MEDIUM', 'WARN', 'HIGH', 'CRITICAL', 'LOW'].includes(r.severity));
+  }
+  if (filterKey === 'PROTO_CIPHERS') {
+    return rows.filter((r) => ['protocols', 'ciphers', 'pfs', 'server_defaults'].includes(r.section));
+  }
+  if (filterKey === 'VULNS') {
+    return rows.filter((r) => r.section === 'vulnerabilities');
+  }
+  if (filterKey === 'CERTS_WEB') {
+    return rows.filter((r) => ['certificates', 'http_headers', 'dns', 'rating'].includes(r.section));
+  }
+  if (filterKey === 'CLIENTS') {
+    return rows.filter((r) => r.section === 'client_simulation');
+  }
   return rows;
 }
 
-function renderMatrixFilters() {
-  const filtersEl = document.getElementById('matrix-filters');
+function renderAuditFilters() {
+  const filtersEl = document.getElementById('audit-filters');
   if (!filtersEl) return;
-  const rows = activeReport.results || [];
+  const rows = TESTSSL_REPORT.liveScan.records || [];
   const defs = [
     { key: 'ALL', label: `All (${rows.length})` },
-    { key: 'PASS', label: `PASS (${rows.filter((r) => r.verdict === 'PASS').length})` },
-    { key: 'ALLOW', label: `ALLOW / Fail-Open (${rows.filter((r) => r.verdict === 'ALLOW').length})` },
-    { key: 'DROP', label: `DROP (${rows.filter((r) => r.verdict === 'DROP').length})` },
-    {
-      key: 'RISK',
-      label: `Downgrade / IW10 (${rows.filter((r) => r.downgrade_detected || r.iw10_exceeded).length})`,
-    },
+    { key: 'ALERTS', label: `Alerts / Warn (${filterAuditRecords(rows, 'ALERTS').length})` },
+    { key: 'VULNS', label: `Vulns (${filterAuditRecords(rows, 'VULNS').length})` },
+    { key: 'PROTO_CIPHERS', label: `Proto / Ciphers (${filterAuditRecords(rows, 'PROTO_CIPHERS').length})` },
+    { key: 'CERTS_WEB', label: `Certs / DNS / Grade (${filterAuditRecords(rows, 'CERTS_WEB').length})` },
+    { key: 'CLIENTS', label: `Client Sims (${filterAuditRecords(rows, 'CLIENTS').length})` },
   ];
 
   filtersEl.innerHTML = defs
@@ -268,62 +336,48 @@ function renderMatrixFilters() {
   filtersEl.querySelectorAll('.filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeFilter = btn.dataset.filter || 'ALL';
-      const filtered = filterResults(activeReport.results || [], activeFilter);
-      if (filtered.length) {
-        const allRows = activeReport.results || [];
-        const stillVisible = filtered.includes(allRows[selectedRunIdx]);
-        if (!stillVisible) {
-          selectedRunIdx = allRows.indexOf(filtered[0]);
-        }
+      const filtered = filterAuditRecords(rows, activeFilter);
+      if (filtered.length && !filtered.includes(rows[selectedAuditIdx])) {
+        selectedAuditIdx = rows.indexOf(filtered[0]);
       }
-      renderMatrixFilters();
-      renderMatrixRows();
-      renderPacketInspector();
+      renderAuditFilters();
+      renderAuditRows();
+      renderProbeInspector();
     });
   });
 }
 
-function renderMatrixRows() {
-  const tbody = document.getElementById('matrix-tbody');
-  const countEl = document.getElementById('matrix-active-count');
+function renderAuditRows() {
+  const tbody = document.getElementById('audit-tbody');
+  const countEl = document.getElementById('audit-active-count');
   if (!tbody) return;
-  const allRows = activeReport.results || [];
-  const filtered = filterResults(allRows, activeFilter);
+  const allRows = TESTSSL_REPORT.liveScan.records || [];
+  const filtered = filterAuditRecords(allRows, activeFilter);
 
   if (countEl) {
-    countEl.textContent = `Showing ${filtered.length} of ${allRows.length} verified captures · click any row to inspect PCAP & TLV cut`;
+    countEl.textContent = `Showing ${filtered.length} of ${allRows.length} real testssl-rs findings · click any row to inspect wire mechanism`;
   }
 
   tbody.innerHTML = filtered
     .map((row) => {
       const globalIdx = allRows.indexOf(row);
-      const isSel = globalIdx === selectedRunIdx;
-      const flags = [];
-      if (row.strict_no_fallback) flags.push('no-fallback');
-      if (row.downgrade_detected) flags.push('downgrade');
-      if (row.iw10_exceeded) flags.push('>IW10');
-      if (row.netem_active) flags.push('netem');
-      const flagStr = flags.length ? ` · ${flags.join(', ')}` : '';
+      const isSel = globalIdx === selectedAuditIdx;
       return `
         <tr tabindex="0" data-run-idx="${globalIdx}" class="${isSel ? 'is-selected matrix-row-selected' : ''}" aria-selected="${isSel ? 'true' : 'false'}">
-          <td class="mono">${String(globalIdx + 1).padStart(2, '0')}</td>
-          <td>${esc(row.profile_label)}${flagStr ? `<span class="mono" style="color:var(--amber);font-size:10.5px">${esc(flagStr)}</span>` : ''}</td>
-          <td class="mono">${esc(row.mtu)} / ${esc(row.mss)}</td>
-          <td class="mono">${esc(row.policy_mode)}</td>
-          <td class="mono">${esc(row.wire_segs)} seg (${esc(row.total_record_len)} B)</td>
-          <td class="mono">${row.server_flight_bytes ? `${esc(row.server_flight_bytes)} B` : '—'}</td>
-          <td><span class="verdict-tag verdict-tag--${esc(row.verdict)}">${esc(row.verdict)}</span></td>
-          <td class="mono">${esc(row.reason)}</td>
-          <td class="mono">${esc(row.rtt_ms)} ms</td>
+          <td class="mono">${String(row.index).padStart(2, '0')}</td>
+          <td class="mono">${esc(row.section)}</td>
+          <td class="mono">${esc(row.id)}</td>
+          <td><span class="verdict-tag verdict-tag--${esc(row.severity)}">${esc(row.severity)}</span></td>
+          <td>${esc(row.finding)}</td>
         </tr>`;
     })
     .join('');
 
   tbody.querySelectorAll('tr').forEach((tr) => {
     const activate = () => {
-      selectedRunIdx = Number(tr.dataset.runIdx);
-      renderMatrixRows();
-      renderPacketInspector();
+      selectedAuditIdx = Number(tr.dataset.runIdx);
+      renderAuditRows();
+      renderProbeInspector();
     };
     tr.addEventListener('click', activate);
     tr.addEventListener('keydown', (e) => {
@@ -335,35 +389,28 @@ function renderMatrixRows() {
   });
 }
 
-function renderPacketInspector() {
-  const panel = document.getElementById('packet-inspector');
+function renderProbeInspector() {
+  const panel = document.getElementById('probe-inspector');
   if (!panel) return;
-  const rows = activeReport.results || [];
-  const row = rows[selectedRunIdx] || rows[0];
+  const rows = TESTSSL_REPORT.liveScan.records || [];
+  const row = rows[selectedAuditIdx] || rows[0];
   if (!row) return;
+  const scan = TESTSSL_REPORT.liveScan;
 
-  const segs = Array.isArray(row.segment_splits) ? row.segment_splits : [];
   panel.innerHTML = `
     <div class="plane-detail__head">
-      <span class="mono meta-pill">CAPTURE #${String(rows.indexOf(row) + 1).padStart(2, '0')} · ${esc(row.suite)}</span>
-      <span class="verdict-tag verdict-tag--${esc(row.verdict)}">${esc(row.verdict)}</span>
+      <span class="mono meta-pill">FINDING #${String(row.index).padStart(2, '0')} · ${esc(row.section)}</span>
+      <span class="verdict-tag verdict-tag--${esc(row.severity)}">${esc(row.severity)}</span>
     </div>
-    <h4 style="margin:0;font-family:var(--display);font-size:1.05rem">${esc(row.profile_label)}</h4>
-    <div>
-      <span class="mono" style="display:block;font-size:10px;color:var(--muted);margin-bottom:6px">TCP WIRE SEGMENT SPLITS (${esc(row.wire_segs)} SEGS · ${esc(row.total_record_len)} B RECORD)</span>
-      <div class="seg-pills">
-        ${segs.map((bytes, i) => `<span class="seg-pill">Seg ${i + 1}: ${esc(bytes)} B</span>`).join('')}
-      </div>
-    </div>
+    <h4 style="margin:0;font-family:var(--display);font-size:1.05rem">${esc(row.id)}</h4>
+    <p style="margin:0;font-size:13px;color:var(--ink-2)">${esc(row.finding)}</p>
     <dl class="packet-kv">
-      <div><dt>Reason</dt><dd>${esc(row.reason)}</dd></div>
-      <div><dt>Negotiated Group</dt><dd>${esc(row.negotiated_group || 'NONE (DROPPED)')}</dd></div>
-      <div><dt>SNI Status</dt><dd>${esc(row.sni_status)}${row.sni ? ` (${esc(row.sni)})` : ''}</dd></div>
-      <div><dt>Cut Kind / Offset</dt><dd>${esc(row.cut_kind)} @ ${esc(row.cut_offset)} B (+${esc(row.overflow_bytes)} B)</dd></div>
-      <div><dt>Server Flight</dt><dd>${esc(row.server_flight_bytes)} B (${esc(row.server_segs)} segs · IW10=${row.iw10_exceeded ? 'EXCEEDED' : 'ok'})</dd></div>
-      <div><dt>Strict / Downgrade</dt><dd>no_fallback=${String(row.strict_no_fallback)} · downgrade=${String(row.downgrade_detected)}</dd></div>
-      <div><dt>Netem / RTT</dt><dd>${esc(row.netem_desc)} · ${esc(row.rtt_ms)} ms</dd></div>
-      <div><dt>PCAP Proof</dt><dd>${esc(row.pcap_file)}</dd></div>
+      <div><dt>Target / IP</dt><dd>${esc(scan.target)}:${esc(scan.port)} (${esc(scan.scanned_ip)})</dd></div>
+      <div><dt>Rust Module</dt><dd>${esc(row.module)}</dd></div>
+      <div><dt>Probe Mechanism</dt><dd>${esc(row.mechanism)}</dd></div>
+      <div><dt>Wire / Parsed Detail</dt><dd>${esc(row.wire_detail)}</dd></div>
+      <div><dt>Rating Summary</dt><dd>Grade ${esc(scan.rating.grade)} (${esc(scan.rating.overall_score)}/100) · ${esc(scan.scan_duration_ms)} ms total</dd></div>
+      ${row.rtt_ms != null ? `<div><dt>Measured Latency</dt><dd>${esc(row.rtt_ms)} ms</dd></div>` : ''}
     </dl>
   `;
 }
@@ -372,7 +419,7 @@ function renderPacketInspector() {
 function renderSupportingBuilt() {
   const grid = document.getElementById('supporting-built-grid');
   if (!grid) return;
-  const projects = BUILT_PROJECTS.filter((p) => p.id !== 'pqc-mtu-chaos');
+  const projects = BUILT_PROJECTS.filter((p) => p.id !== 'testssl-rs');
 
   const yamlPreview = `policies:
   builder:  { send: [reviewer], write: [project], network: false }
@@ -479,8 +526,8 @@ function renderSecurityCapabilities() {
         </div>
         <p>${esc(item.requirement)}</p>
         <div class="fit-evidence">
-          <div class="fit-evidence__built"><strong>Built Evidence</strong><span>${esc(item.builtEvidence)}</span></div>
-          <div class="fit-evidence__next"><strong>Active Stack</strong><span>${esc(item.roadmapEvidence)}</span></div>
+          <div class="fit-evidence__built"><strong>Systems Proof</strong><span>${esc(item.systemsProof)}</span></div>
+          <div class="fit-evidence__next"><strong>Stack Enforcement</strong><span>${esc(item.stackEnforcement)}</span></div>
         </div>
       </article>
     `;
@@ -557,7 +604,7 @@ function renderProfileAndContact() {
         <span class="status-chip status-chip--emerald">${esc(PROFILE.availability)}</span>
       </div>
       <p style="margin:0;font-size:14px;color:var(--ink-2)">
-        Based in ${esc(PROFILE.location)}. Building agentic AI guardrails, AI DLP systems, eBPF runtime isolation, and Rust protocol verification.
+        Based in ${esc(PROFILE.location)}. Building Rust TLS auditing tools, agentic AI guardrails, AI DLP systems, and eBPF runtime isolation.
       </p>
       <div class="contact-btn-row">
         <div class="action-row">
@@ -585,45 +632,18 @@ function renderProfileAndContact() {
   }
 }
 
-// ------------------------------------------------------------------ Optional Live API Sync
-async function syncLiveReportIfServed() {
-  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') return;
-  try {
-    const res = await fetch('/api/report', { cache: 'no-store' });
-    if (!res.ok) return;
-    const live = await res.json();
-    if (live && Array.isArray(live.results) && live.results.length > 0) {
-      const sameTimestamp = live.summary?.generated_at_utc === activeReport.summary?.generated_at_utc;
-      const sameLength = live.results.length === (activeReport.results || []).length;
-      if (sameTimestamp && sameLength) return;
-      activeReport = {
-        ...activeReport,
-        summary: live.summary || activeReport.summary,
-        duckdbQueries: live.duckdb_queries || activeReport.duckdbQueries,
-        results: live.results,
-      };
-      renderPqcKpis(activeReport.summary);
-      renderDuckDbQueries(activeReport.duckdbQueries);
-      renderMatrixFilters();
-      renderMatrixRows();
-      renderPacketInspector();
-    }
-  } catch {
-    // Keep bundled CHAOS_REPORT if API isn't reachable
-  }
-}
-
 // ------------------------------------------------------------------ Boot
 function init() {
   enrichHeroFromData();
   renderGuardrails();
   renderPlaneTabs();
   renderPlaneDetail();
-  renderPqcKpis(activeReport.summary);
-  renderDuckDbQueries(activeReport.duckdbQueries);
-  renderMatrixFilters();
-  renderMatrixRows();
-  renderPacketInspector();
+  renderTestsslKpis();
+  renderLocBreakdown();
+  renderCliCommands();
+  renderAuditFilters();
+  renderAuditRows();
+  renderProbeInspector();
   renderSupportingBuilt();
   renderSecurityCapabilities();
   renderProfileAndContact();
@@ -703,8 +723,6 @@ function init() {
       stackScene.resetView();
     }
   });
-
-  syncLiveReportIfServed();
 }
 
 init();

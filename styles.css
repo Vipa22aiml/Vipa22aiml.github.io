@@ -927,7 +927,7 @@ h3 {
   font-size: 11.5px;
 }
 
-/* Region 3: Built Systems & pqc-mtu-chaos */
+/* Region 3: Built Systems & testssl-rs */
 .flagship-panel {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -999,7 +999,7 @@ h3 {
   letter-spacing: 0.05em;
 }
 
-.pqc-analytics-grid {
+.testssl-analytics-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.85fr);
   gap: 18px;
@@ -1098,7 +1098,7 @@ h3 {
   text-align: right;
 }
 
-.duckdb-panel {
+.cli-panel {
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1268,18 +1268,35 @@ h3 {
   font-weight: 600;
 }
 
+.verdict-tag--OK,
 .verdict-tag--PASS {
   background: rgba(52, 211, 153, 0.14);
   color: #6ee7b7;
   border: 1px solid rgba(52, 211, 153, 0.34);
 }
 
+.verdict-tag--INFO {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.verdict-tag--WARN,
+.verdict-tag--LOW,
 .verdict-tag--ALLOW {
   background: rgba(251, 191, 36, 0.14);
   color: #fcd34d;
   border: 1px solid rgba(251, 191, 36, 0.34);
 }
 
+.verdict-tag--MEDIUM {
+  background: rgba(251, 146, 60, 0.16);
+  color: #fdba74;
+  border: 1px solid rgba(251, 146, 60, 0.38);
+}
+
+.verdict-tag--HIGH,
+.verdict-tag--CRITICAL,
 .verdict-tag--DROP {
   background: rgba(251, 113, 133, 0.14);
   color: #fda4af;
@@ -1348,7 +1365,7 @@ h3 {
 .inspector-panel,
 .flagship-head > *,
 .byte-chart,
-.duckdb-panel,
+.cli-panel,
 .sql-card,
 .matrix-shell,
 .table-scroll,
@@ -1693,7 +1710,7 @@ h3 {
   .hero-grid,
   .arch-workbench,
   .flagship-head,
-  .pqc-analytics-grid,
+  .testssl-analytics-grid,
   .matrix-split,
   .fit-layout,
   .profile-grid,

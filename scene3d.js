@@ -4,13 +4,13 @@
 const PLANE_DEFS = [
   {
     id: 'plane-1',
-    slug: 'pqc-mtu-chaos',
-    aliases: ['plane-1', 'plane1', '1', 'pqc', 'pqc-mtu-chaos'],
+    slug: 'testssl-rs',
+    aliases: ['plane-1', 'plane1', '1', 'tls', 'testssl', 'testssl-rs'],
     num: 1,
     code: 'P1',
-    shortTitle: 'PQC WIRE',
-    title: 'pqc-mtu-chaos',
-    badge: '1487B PQC WIRE · 1280B MTU · RUST DPI',
+    shortTitle: 'TLS WIRE',
+    title: 'testssl-rs',
+    badge: 'SSLv2-TLS 1.3 · 361 SUITES · RUST WIRE',
     y: -1.86,
     w: 2.94,
     d: 1.94,
@@ -292,7 +292,7 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
   }
 
   // World coordinates of the 5 swarm-build anchor sites (tracking live assembly)
-  function sitePointPqcWire() {
+  function sitePointTlsWire() {
     const p1 = PLANE_DEFS[0];
     const localBuild = ramp(p1.buildStart, p1.buildEnd, build);
     const wireBuild = easeInOut(ramp(0.05, 0.55, localBuild));
@@ -300,7 +300,7 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
     return projectToViewport(wx, p1.y + p1.h * 0.5 + 0.03, 0.12);
   }
 
-  function sitePointDpiGate() {
+  function sitePointScannerEngine() {
     const p1 = PLANE_DEFS[0];
     const localBuild = ramp(p1.buildStart, p1.buildEnd, build);
     const t = easeOut(ramp(0.40, 0.92, localBuild));
@@ -332,22 +332,22 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
 
   // Register 5 swarm-build anchor sites if swarm instance is supplied
   if (swarm && typeof swarm.anchor === 'function') {
-    swarm.anchor('pqc_wire', sitePointPqcWire, {
+    swarm.anchor('tls_wire', sitePointTlsWire, {
       at: 0.12,
       by: 'renderer',
       hold: 0.75,
       glyph: 'cross',
-      say: 'wiring 1487B hybrid ClientHello',
-      doing: 'wiring 1487B hybrid ClientHello',
+      say: 'framing raw SSLv2–TLS 1.3 ClientHello',
+      doing: 'framing raw SSLv2–TLS 1.3 ClientHello',
       on: canvas,
     });
-    swarm.anchor('dpi_gate', sitePointDpiGate, {
+    swarm.anchor('scanner_engine', sitePointScannerEngine, {
       at: 0.30,
       by: 'analyst',
       hold: 0.75,
       glyph: 'ew',
-      say: 'probing 1280B MTU segment split',
-      doing: 'probing 1280B MTU segment split',
+      say: 'auditing 361 cipher suites & SCSV',
+      doing: 'auditing 361 cipher suites & SCSV',
       on: canvas,
     });
     swarm.anchor('mcp_guard', sitePointMcpGuard, {
@@ -373,8 +373,8 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
       by: 'planner',
       hold: 0.7,
       glyph: 'arrow',
-      say: 'locking :ro DuckDB gate',
-      doing: 'locking :ro DuckDB gate',
+      say: 'locking :ro verification gate',
+      doing: 'locking :ro verification gate',
       on: canvas,
     });
   }
@@ -699,7 +699,7 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
     // Animated inter-plane packets inside this vertical gap
     if (telemetryAlpha > 0.45 && segBuild > 0.95) {
       const t = prefersReducedMotion ? 0.42 : animClock;
-      // Clean PQC / Verified token ascending along uplink spine (Plane 1 -> Plane 4)
+      // Clean TLS / Verified token ascending along uplink spine (Plane 1 -> Plane 4)
       const upCycle = (t * 0.32 + segIdx * 0.14) % 1;
       const pyUp = lerp(y0 + 0.04, highPlane.y - highPlane.h * 0.5 - 0.04, upCycle);
       const upColor = segIdx === 0 ? '#38bdf8' : segIdx === 1 ? '#a78bfa' : '#34d399';
@@ -714,27 +714,27 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
     }
   }
 
-  // Draws Plane 1 surface details: 1500->1280 B MTU wire, Rust DPI prism, and segmented PQC packets
+  // Draws Plane 1 surface details: raw TLS ClientHello wire, tls-wire TLV prism, and SCSV/cipher probes
   function drawPlane1Details(b, p, localBuild, dimAlpha, telemetryAlpha) {
     const yTop = p.y + p.h * 0.5 + 0.012;
     const wireBuild = easeInOut(ramp(0.05, 0.55, localBuild));
-    const dpiBuild = easeOut(ramp(0.40, 0.92, localBuild));
+    const parserBuild = easeOut(ramp(0.40, 0.92, localBuild));
     const wireEnd = lerp(-1.22, 1.22, wireBuild);
 
-    // Dual MTU wire tracks
+    // Dual TLS handshake wire tracks
     drawLine3D(b, [-1.22, yTop, 0.12], [wireEnd, yTop, 0.12], hexToRgba('#38bdf8', 0.85 * dimAlpha), 2.2);
     drawLine3D(b, [-1.22, yTop, 0.42], [wireEnd, yTop, 0.42], hexToRgba('#fb7185', 0.40 * dimAlpha), 1.3, [4, 4]);
 
-    // 1500 -> 1280 B MTU bottleneck chevron markers
+    // Wire framing chevron markers
     if (wireBuild > 0.35) {
       drawLine3D(b, [-0.50, yTop, -0.04], [-0.34, yTop, 0.12], hexToRgba('#7dd3fc', 0.7 * dimAlpha), 1.4);
       drawLine3D(b, [-0.50, yTop, 0.28], [-0.34, yTop, 0.12], hexToRgba('#7dd3fc', 0.7 * dimAlpha), 1.4);
     }
 
-    // Rust DPI Middlebox Prism (`dpi_tlv`) straddling the wire
-    if (dpiBuild > 0.05) {
-      const boxH = 0.24 * dpiBuild;
-      const dpiPolys = drawBox3D(
+    // Rust tls-wire TLV Parser & ServerFlight Prism straddling the wire
+    if (parserBuild > 0.05) {
+      const boxH = 0.24 * parserBuild;
+      const parserPolys = drawBox3D(
         b,
         0.14,
         yTop + boxH * 0.5,
@@ -752,32 +752,32 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
         },
         localBuild
       );
-      for (const poly of dpiPolys) hitTargets.unshift({ planeId: p.id, pts: poly.pts });
-      drawGlowingNode(b, 0.14, yTop + boxH + 0.02, 0.16, '#38bdf8', 3.4, dimAlpha * dpiBuild);
+      for (const poly of parserPolys) hitTargets.unshift({ planeId: p.id, pts: poly.pts });
+      drawGlowingNode(b, 0.14, yTop + boxH + 0.02, 0.16, '#38bdf8', 3.4, dimAlpha * parserBuild);
     }
 
-    // Animated 2-segment 1487 B Hybrid X25519MLKEM768 ClientHello crossing Plane 1
-    if (telemetryAlpha > 0.15 && dpiBuild > 0.8) {
+    // Animated raw ClientHello & ServerHello TLV frames crossing Plane 1
+    if (telemetryAlpha > 0.15 && parserBuild > 0.8) {
       const t = prefersReducedMotion ? 0.36 : animClock * 0.42;
       const cycle = t % 1;
       const leadX = lerp(-1.04, 0.86, cycle);
       const splitGap = cycle > 0.34 ? 0.34 : 0.20;
       const tailX = leadX - splitGap;
 
-      // Lead segment (1228 B SNI intact) + trailing segment (259 B MLKEM overflow)
-      drawPacketSprite(b, leadX, yTop + 0.05, 0.12, '#38bdf8', '1228B SNI', 4.6, telemetryAlpha * dimAlpha, 'top-right');
-      drawPacketSprite(b, tailX, yTop + 0.05, 0.12, '#7dd3fc', '259B', 3.5, telemetryAlpha * dimAlpha, 'bottom-left');
+      // Primary ClientHello + ServerFlight TLV verification pulse
+      drawPacketSprite(b, leadX, yTop + 0.05, 0.12, '#38bdf8', 'TLS 1.3 CH', 4.6, telemetryAlpha * dimAlpha, 'top-right');
+      drawPacketSprite(b, tailX, yTop + 0.05, 0.12, '#7dd3fc', 'TLV', 3.5, telemetryAlpha * dimAlpha, 'bottom-left');
 
-      // DPI gate scanner ring flash when segments cross x=0.14
+      // Scanner verification ripple when record passes parser prism at x=0.14
       if (Math.abs(leadX - 0.14) < 0.22) {
         drawRippleRing3D(b, 0.14, yTop + 0.14, 0.12, 0.25, '#34d399', 0.75 * telemetryAlpha, 1.5);
       }
 
-      // Secondary Mode-1 SNI_FRAGMENTED drop probe on parallel wire (z=0.42)
+      // Secondary downgrade / weak legacy probe rejected cleanly on parallel track (z=0.42)
       const dropPhase = (t + 0.52) % 1;
       if (dropPhase < 0.58) {
         const dx = lerp(-1.18, 0.02, dropPhase / 0.58);
-        drawPacketSprite(b, dx, yTop + 0.04, 0.42, '#fb7185', dropPhase > 0.45 ? 'DROP' : 'SNI_FRAG', 3.6, telemetryAlpha * dimAlpha);
+        drawPacketSprite(b, dx, yTop + 0.04, 0.42, '#fb7185', dropPhase > 0.45 ? 'ALERT 86' : 'SCSV TEST', 3.6, telemetryAlpha * dimAlpha);
       } else {
         const burst = (dropPhase - 0.58) / 0.42;
         drawRippleRing3D(b, 0.04, yTop + 0.04, 0.42, 0.06 + burst * 0.26, '#fb7185', (1 - burst) * 0.85 * telemetryAlpha, 1.6);
@@ -986,7 +986,7 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
     }
   }
 
-  // Draws Plane 4 surface details: :ro DuckDB Oracle pedestal + AST CBOM lattice + YAML policy + :ro verdict tokens
+  // Draws Plane 4 surface details: :ro Verification Oracle pedestal + AST CBOM lattice + YAML policy + :ro verdict tokens
   function drawPlane4Details(b, p, localBuild, dimAlpha, telemetryAlpha) {
     const yTop = p.y + p.h * 0.5 + 0.012;
     const astBuild = easeOut(ramp(0.10, 0.72, localBuild));
@@ -1027,7 +1027,7 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
       }
     }
 
-    // :ro DuckDB Verification Oracle Crown Pedestal
+    // :ro Verification Oracle Crown Pedestal
     if (oracleBuild > 0.05) {
       const oh = 0.30 * oracleBuild;
       const oraclePolys = drawBox3D(
@@ -1477,8 +1477,8 @@ export function initSecurityStackScene({ canvas, swarm, onPlaneSelect, logEl } =
       window.removeEventListener('resize', onWinResize);
       if (resizeObserver) resizeObserver.disconnect();
       if (swarm && typeof swarm.anchor === 'function') {
-        swarm.anchor('pqc_wire', null);
-        swarm.anchor('dpi_gate', null);
+        swarm.anchor('tls_wire', null);
+        swarm.anchor('scanner_engine', null);
         swarm.anchor('mcp_guard', null);
         swarm.anchor('ebpf_ring', null);
         swarm.anchor('ro_oracle', null);
